@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ── Users collection ──────────────────────────────────────────────────────
+    match /users/{userId} {
+      // Authenticated users can read basic info for leaderboards and search.
+      allow read: if isAuthenticated();
+      // Users can only write/update their own profile.
+      allow write: if isOwner(userId);
+
+      // Subcollections
+      match /trees/{treeId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /activities/{activityId} {
+        allow read: if isOwner(userId);
+        allow create: if isAuthenticated();
+      }
+      match /goals/{goalId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ── Trees collection ──────────────────────────────────────────────────────
+    match /trees/{treeId} {
+      // Everyone can see the trees on the map.
+      allow read: if isAuthenticated();
+      // Users can only manage their own tree records.
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // ── Campaigns collection ──────────────────────────────────────────────────
+    match /campaigns/{campaignId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(resource.data.createdBy);
+    }
+
+    // ── Community / Posts collection ──────────────────────────────────────────
+    match /posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // ── Notifications collection ───────────────────────────────────────────────
+    match /notifications/{notifId} {
+      // Notifications are private to the recipient.
+      allow read, delete: if isOwner(resource.data.userId);
+      // Allow creation of notifications for app interactions.
+      allow create: if isAuthenticated();
+      // Generally updates aren't allowed or should be strictly controlled (e.g. marking as read).
+      allow update: if isOwner(resource.data.userId);
+    }
+
+    // ── Planting Records collection ──────────────────────────────────────────
+    match /planting_records/{recordId} {
+      // Public reading for the impact map.
+      allow read: if isAuthenticated();
+      // Creation by any logged-in user.
+      allow create: if isAuthenticated();
+      // Modification restricted to the owner.
+      // IMPORTANT: Requires 'userId' field in document.
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // ── Zones collection ──────────────────────────────────────────────────────
+    match /zones/{zoneId} {
+      // Global botanical zones are read-only for users.
+      allow read: if isAuthenticated();
+      allow write: if false; 
+    }
+
+    // ── Activities collection ──────────────────────────────────────────────────
+    match /activities/{activityId} {
+      // Private activity logs for each user.
+      allow read, create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || resource.data.userId == request.auth.uid);
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // ── Fallback ─────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

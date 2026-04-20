@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "umeed-fyp",
+          "appId": "1:137845593884:android:46870dae458dc58c714cd9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "umeed-fyp",
+          "configurations": {
+            "android": "1:137845593884:android:46870dae458dc58c714cd9"
+          }
+        }
+      }
+    }
+  }
+}

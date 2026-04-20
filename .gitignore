@@ -1,0 +1,80 @@
+# Miscellaneous
+*.class
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+.vscode/
+
+# Flutter/Dart/Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+/coverage/
+
+# Symbolication / Obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android build artifacts
+android/.gradle/
+android/local.properties
+android/**/*.log
+android/**/*.hprof
+android/**/replay_pid*.log
+android/**/hs_err_pid*.log
+android/**/release/
+android/**/debug/
+android/**/profile/
+android/**/generated/
+android/captures/
+android/app/debug
+android/app/profile
+android/app/release
+android/java_pid*.hprof
+
+# Analysis / log files generated during development (not source code)
+*.log
+*.txt
+*.txxt
+*.json
+!pubspec.lock
+!firebase.json
+!devtools_options.yaml
+!analysis_options.yaml
+
+# Images/PNGs not in assets
+flutter_01.png
+
+# Key files (keep google-services.json since repo is private)
+#android/app/google-services.json
+my_sha.txt
+android/sha.txt
+android/keys.txt
+android/signing_output.txt
+android/signing_output_utf8.txt
+
+# Temp dart files
+fetch.dart
+test_json.dart
+
+# Secrets
+lib/data/services/secrets.dart
